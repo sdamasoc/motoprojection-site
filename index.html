@@ -214,13 +214,13 @@ footer p { max-width: 760px; }
       <div class="actions">
         <a class="btn primary" href="#install"><span class="fr" lang="fr">Installer</span><span class="en" lang="en">Install</span></a>
         <a class="btn ghost" href="#features"><span class="fr" lang="fr">Fonctionnalités</span><span class="en" lang="en">Features</span></a>
-        <span class="beta">BETA · v1.0.0</span>
+        <span class="beta">BETA · v<span data-version>1.0.0</span></span>
       </div>
     </div>
   </div>
 
   <div class="info">
-    <div><div class="k"><span class="fr">Version</span><span class="en">Version</span></div><div class="v">1.0.0</div><div class="n">beta</div></div>
+    <div><div class="k"><span class="fr">Version</span><span class="en">Version</span></div><div class="v" data-version>1.0.0</div><div class="n">beta</div></div>
     <div><div class="k">iOS</div><div class="v">16+</div><div class="n">iPhone</div></div>
     <div><div class="k"><span class="fr">Écran</span><span class="en">Display</span></div><div class="v">10,25"</div><div class="n">TFT Connectivity</div></div>
     <div><div class="k"><span class="fr">Images</span><span class="en">Frames</span></div><div class="v">~12/s</div><div class="n">1920 × 464</div></div>
@@ -455,6 +455,19 @@ footer p { max-width: 760px; }
 </footer>
 
 <script>
+// Version of the latest public release, so the page follows new releases without being edited.
+// Where the request is blocked (offline, preview), the version written in the page stays.
+(function () {
+  if (!window.fetch) return;
+  fetch('https://api.github.com/repos/sdamasoc/motoprojection-site/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var tag = d && d.tag_name;
+      if (!tag || !/^v\d+\.\d+\.\d+$/.test(tag)) return;
+      document.querySelectorAll('[data-version]').forEach(function (el) { el.textContent = tag.slice(1); });
+    })
+    .catch(function () {});
+})();
 (function () {
   var root = document.documentElement;
   var buttons = document.querySelectorAll('.lang button');

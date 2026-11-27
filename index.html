@@ -117,6 +117,12 @@ p { margin: 0 0 12px; }
 .lead { font-size: 17px; }
 .muted { color: var(--muted); }
 
+/* Demo video */
+.demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; align-items: center; }
+.demo video { width: 100%; aspect-ratio: 9 / 16; display: block; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); }
+.demo ol { margin: 0 0 12px; padding-left: 22px; }
+.demo li { margin-bottom: 6px; }
+
 /* Screenshots */
 .shots {
   display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
@@ -184,6 +190,8 @@ footer p { max-width: 760px; }
   .feats { grid-template-columns: minmax(0, 1fr); }
   .gif { grid-template-columns: minmax(0, 1fr); }
   .gif img { max-width: 240px; }
+  .demo { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .demo video { max-width: 340px; margin-inline: auto; }
 }
 @media (max-width: 520px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -213,6 +221,7 @@ footer p { max-width: 760px; }
       <p class="dev en" lang="en">Independent project · backed by a community of riders</p>
       <div class="actions">
         <a class="btn primary" href="#install"><span class="fr" lang="fr">Installer</span><span class="en" lang="en">Install</span></a>
+        <a class="btn ghost" href="#demo"><span class="fr" lang="fr">Voir la démo</span><span class="en" lang="en">Watch the demo</span></a>
         <a class="btn ghost" href="#features"><span class="fr" lang="fr">Fonctionnalités</span><span class="en" lang="en">Features</span></a>
         <span class="beta">BETA · v<span data-version>1.0.0</span></span>
       </div>
@@ -227,6 +236,35 @@ footer p { max-width: 760px; }
     <div><div class="k"><span class="fr">Prix</span><span class="en">Price</span></div><div class="v"><span class="fr">Gratuit</span><span class="en">Free</span></div><div class="n">MIT</div></div>
     <div><div class="k"><span class="fr">Données</span><span class="en">Data</span></div><div class="v"><span class="fr">Aucune</span><span class="en">None</span></div><div class="n"><span class="fr">collectée</span><span class="en">collected</span></div></div>
   </div>
+
+  <section id="demo">
+    <div class="demo">
+      <video controls playsinline preload="none" poster="img/demo-poster.jpg" width="1080" height="1920" aria-label="MotoProjection connection demo">
+        <source src="img/demo.mp4" type="video/mp4">
+      </video>
+      <div>
+        <h2><span class="fr">La démo en 45 secondes</span><span class="en">The 45-second demo</span></h2>
+        <p class="lead fr" lang="fr">Filmée au garage, moto à l’arrêt : de la mise du contact jusqu'à Waze sur le TFT.</p>
+        <p class="lead en" lang="en">Filmed in the garage, bike stopped: from switching the ignition on to Waze on the TFT.</p>
+        <ol class="fr" lang="fr">
+          <li>Mets le contact, l'app trouve la moto en Bluetooth.</li>
+          <li>Rejoins le Wi-Fi de la moto dans les Réglages.</li>
+          <li>Lance la diffusion avec le gros bouton rond.</li>
+          <li>Ouvre la vue Navigation sur le TFT.</li>
+          <li>Tourne l'iPhone pour passer en paysage, puis choisis le mode avec la molette : Stretched, Zoom ou Normal.</li>
+        </ol>
+        <ol class="en" lang="en">
+          <li>Switch the ignition on, the app finds the bike over Bluetooth.</li>
+          <li>Join the motorcycle's Wi-Fi in Settings.</li>
+          <li>Start the broadcast with the big round button.</li>
+          <li>Open the Navigation view on the TFT.</li>
+          <li>Turn the iPhone to landscape, then pick the mode with the wheel: Stretched, Zoom or Normal.</li>
+        </ol>
+        <p class="muted fr" lang="fr">Les données privées (compte, réseaux Wi-Fi, adresses, noms de rues) sont floutées.</p>
+        <p class="muted en" lang="en">Private data (account, Wi-Fi networks, addresses, street names) is blurred.</p>
+      </div>
+    </div>
+  </section>
 
   <section aria-label="Screenshots">
     <div class="shots">
@@ -482,6 +520,14 @@ footer p { max-width: 760px; }
   if (!saved) saved = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
   set(saved === 'en' ? 'en' : 'fr');
   buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang); }); });
+})();
+// Counts demo plays on the public site (GoatCounter event, no cookies); nothing happens without the counter.
+(function () {
+  var v = document.querySelector('#demo video');
+  if (!v) return;
+  v.addEventListener('play', function () {
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'play-demo', title: 'Play demo video', event: true });
+  }, { once: true });
 })();
 </script>
 <script data-goatcounter="https://motoprojection.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

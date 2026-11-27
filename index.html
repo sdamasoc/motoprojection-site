@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MotoProjection : l'écran de ton iPhone sur le TFT 10,25&quot; de ta BMW Motorrad. Projet indépendant, gratuit.">
+<meta property="og:title" content="MotoProjection">
+<meta property="og:description" content="L'écran de ton iPhone sur le TFT 10,25&quot; de ta BMW Motorrad.">
+<meta property="og:image" content="https://sdamasoc.github.io/motoprojection-site/img/icon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>MotoProjection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,500;0,700;1,700;1,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a store-style product page. Header card (icon, name, Install), info strip, swipeable screenshots,
+   then reading sections in one 760px column. Single dark look, taken from the app itself. */
+:root {
+  --bg: #070c18;
+  --surface: #0d1524;
+  --surface-2: #121c2f;
+  --line: #1c2840;
+  --fg: #e9f1fc;
+  --muted: #8d9db8;
+  --cyan: #1ee3f4;
+  --blue: #4c8dff;
+  --amber: #ffb547;
+  --green: #36d27c;
+  --red: #ff5d5d;
+  --display: "Saira", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.en { display: none; }
+:root[data-lang="en"] .en { display: revert; }
+:root[data-lang="en"] .fr { display: none; }
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.col { max-width: 760px; }
+a { color: var(--cyan); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+
+/* Top bar */
+.top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding-block: 18px;
+}
+.brand { font: italic 800 20px/1 var(--display); letter-spacing: .01em; color: var(--fg); text-decoration: none; }
+.brand b { color: var(--cyan); font-weight: 800; }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
+.lang button {
+  font: 600 13px/1 var(--body); color: var(--muted); background: none; border: 0;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); }
+
+/* Product header */
+.hero {
+  display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center;
+  padding-block: 28px 32px;
+}
+.icon {
+  width: 148px; height: 148px; border-radius: 33px; display: block;
+  box-shadow: 0 0 0 1px #ffffff14, 0 18px 50px -12px #1ee3f455;
+}
+.hero h1 {
+  font: italic 800 clamp(34px, 6vw, 52px)/1 var(--display); margin: 0 0 8px; letter-spacing: .005em;
+}
+.hero h1 b { color: var(--cyan); font-weight: 800; }
+.sub { font-size: 18px; color: var(--fg); margin: 0 0 4px; text-wrap: balance; }
+.dev { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 15px/1 var(--body); text-decoration: none;
+  padding: 12px 22px; border-radius: 999px;
+}
+.btn.primary { background: var(--blue); color: #fff; box-shadow: 0 8px 24px -8px #4c8dffaa; }
+.btn.ghost { color: var(--fg); border: 1px solid var(--line); background: var(--surface); }
+.beta { font: 500 12px/1 var(--mono); color: var(--amber); border: 1px solid #ffb54755; padding: 6px 10px; border-radius: 6px; }
+
+/* Info strip */
+.info {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.info > div { text-align: center; padding: 4px 8px; border-left: 1px solid var(--line); min-width: 0; }
+.info > div:first-child { border-left: 0; }
+.info .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.info .v { font: 700 20px/1.3 var(--display); }
+.info .n { font-size: 12px; color: var(--muted); }
+
+/* Sections */
+section { padding-block: 36px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+h2 { font: 700 26px/1.2 var(--display); margin: 0 0 14px; text-wrap: balance; }
+h3 { font: 700 18px/1.3 var(--display); margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lead { font-size: 17px; }
+.muted { color: var(--muted); }
+
+/* Screenshots */
+.shots {
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 14px; margin-top: 4px;
+  scrollbar-color: var(--line) transparent;
+}
+.shots figure { margin: 0; flex: 0 0 auto; width: 200px; scroll-snap-align: start; }
+.shots img { width: 100%; height: auto; display: block; border-radius: 22px; background: var(--surface); }
+.shots figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
+
+/* Dashboard illustration */
+.tft {
+  margin: 18px 0 8px; border-radius: 18px; padding: 12px;
+  background: linear-gradient(#141c2c, #0a101c); border: 1px solid var(--line);
+}
+.tft svg { display: block; width: 100%; height: auto; }
+.cap { font-size: 13px; color: var(--muted); }
+
+/* Features */
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.feat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.feat svg { width: 26px; height: 26px; color: var(--cyan); margin-bottom: 8px; }
+.feat p { color: var(--muted); font-size: 15px; margin: 0; }
+
+ul.plain { margin: 0; padding-left: 20px; }
+ul.plain li { margin-bottom: 8px; }
+ul.plain li::marker { color: var(--cyan); }
+
+/* Steps */
+ol.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+ol.steps > li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; counter-increment: s; }
+ol.steps > li::before {
+  content: counter(s); width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 17px/1 var(--display);
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--cyan);
+}
+ol.steps h3 { margin-top: 8px; }
+ol.steps p { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+ol.steps .dl { margin: 6px 0 4px; font-size: 15px; }
+.path { font: 500 13px/1.5 var(--mono); color: var(--fg); background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }
+
+.note {
+  margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+  background: #ffb5470f; border: 1px solid #ffb54740; font-size: 15px;
+}
+.note strong { color: var(--amber); }
+
+/* Wheel table */
+.tablebox { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 12px/1.4 var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--surface); }
+td:first-child { white-space: nowrap; font-weight: 600; }
+
+.gif { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; margin-top: 18px; }
+.gif img { border-radius: 22px; width: 100%; height: auto; display: block; }
+
+footer { padding-block: 30px 46px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+footer p { max-width: 760px; }
+
+@media (max-width: 760px) {
+  .info { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .info > div:nth-child(4) { border-left: 0; }
+  .feats { grid-template-columns: minmax(0, 1fr); }
+  .gif { grid-template-columns: minmax(0, 1fr); }
+  .gif img { max-width: 240px; }
+}
+@media (max-width: 520px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .icon { width: 108px; height: 108px; border-radius: 24px; }
+  .shots figure { width: 170px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top">Moto<b>Projection</b></a>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="lang-fr" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="hero" id="top">
+    <img class="icon" src="img/icon.png" alt="MotoProjection icon">
+    <div>
+      <h1>Moto<b>Projection</b></h1>
+      <p class="sub fr" lang="fr">L'écran de ton iPhone sur le TFT 10,25" de ta BMW Motorrad.</p>
+      <p class="sub en" lang="en">Your iPhone screen on the 10.25" TFT of your BMW Motorrad.</p>
+      <p class="dev fr" lang="fr">Projet indépendant · soutenu par une communauté de motards</p>
+      <p class="dev en" lang="en">Independent project · backed by a community of riders</p>
+      <div class="actions">
+        <a class="btn primary" href="#install"><span class="fr" lang="fr">Installer</span><span class="en" lang="en">Install</span></a>
+        <a class="btn ghost" href="#features"><span class="fr" lang="fr">Fonctionnalités</span><span class="en" lang="en">Features</span></a>
+        <span class="beta">BETA · v1.0.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div><div class="k"><span class="fr">Version</span><span class="en">Version</span></div><div class="v">1.0.0</div><div class="n">beta</div></div>
+    <div><div class="k">iOS</div><div class="v">16+</div><div class="n">iPhone</div></div>
+    <div><div class="k"><span class="fr">Écran</span><span class="en">Display</span></div><div class="v">10,25"</div><div class="n">TFT Connectivity</div></div>
+    <div><div class="k"><span class="fr">Images</span><span class="en">Frames</span></div><div class="v">~12/s</div><div class="n">1920 × 464</div></div>
+    <div><div class="k"><span class="fr">Prix</span><span class="en">Price</span></div><div class="v"><span class="fr">Gratuit</span><span class="en">Free</span></div><div class="n">MIT</div></div>
+    <div><div class="k"><span class="fr">Données</span><span class="en">Data</span></div><div class="v"><span class="fr">Aucune</span><span class="en">None</span></div><div class="n"><span class="fr">collectée</span><span class="en">collected</span></div></div>
+  </div>
+
+  <section aria-label="Screenshots">
+    <div class="shots">
+      <figure><img src="img/1-motorcycle.png" width="470" height="920" alt="Step 1: switch the ignition on"><figcaption><span class="fr">1 · Contact</span><span class="en">1 · Ignition</span></figcaption></figure>
+      <figure><img src="img/2-bluetooth.png" width="470" height="920" alt="Step 2: Bluetooth connection"><figcaption><span class="fr">2 · Bluetooth</span><span class="en">2 · Bluetooth</span></figcaption></figure>
+      <figure><img src="img/3-wifi.png" width="470" height="920" alt="Step 3: join the motorcycle's Wi-Fi"><figcaption><span class="fr">3 · Wi-Fi de la moto</span><span class="en">3 · Motorcycle Wi-Fi</span></figcaption></figure>
+      <figure><img src="img/4-broadcast.png" width="470" height="920" alt="Step 4: start the broadcast"><figcaption><span class="fr">4 · Diffusion</span><span class="en">4 · Broadcast</span></figcaption></figure>
+      <figure><img src="img/5-navigation.png" width="470" height="920" alt="Step 5: open the navigation view"><figcaption><span class="fr">5 · Vue navigation</span><span class="en">5 · Navigation view</span></figcaption></figure>
+      <figure><img src="img/live.png" width="470" height="920" alt="Live page with display mode and screen position"><figcaption><span class="fr">En direct</span><span class="en">Live</span></figcaption></figure>
+      <figure><img src="img/menu.png" width="470" height="920" alt="Settings"><figcaption><span class="fr">Réglages</span><span class="en">Settings</span></figcaption></figure>
+      <figure><img src="img/problem.png" width="470" height="920" alt="A step that needs attention"><figcaption><span class="fr">Aide en cas de souci</span><span class="en">Help when stuck</span></figcaption></figure>
+      <figure><img src="img/log.png" width="470" height="920" alt="Log sheet"><figcaption><span class="fr">Journal</span><span class="en">Log</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2><span class="fr">À propos</span><span class="en">About</span></h2>
+    <p class="lead fr" lang="fr">MotoProjection affiche l'écran de ton iPhone sur le grand écran TFT de ta moto, là où la carte de navigation s'affiche d'habitude. Waze, Google Maps, Plans, ta playlist : tout ce qui est à l'écran de l'iPhone part sur le tableau de bord.</p>
+    <p class="lead en" lang="en">MotoProjection shows your iPhone screen on your motorcycle's large TFT display, in the area where the navigation map usually appears. Waze, Google Maps, Apple Maps, your playlist: whatever is on the iPhone screen goes to the dashboard.</p>
+    <p class="fr" lang="fr">L'appli te guide en cinq étapes, puis tourne en arrière-plan pendant que tu utilises tes applis habituelles. La molette du guidon change le cadrage, et l'espace libre à côté de l'écran affiche les jauges de la moto.</p>
+    <p class="en" lang="en">The app walks you through five steps, then keeps running in the background while you use your usual apps. The handlebar wheel changes the framing, and the free space beside the screen shows the motorcycle's gauges.</p>
+
+    <div class="tft" role="img" aria-label="Illustration of the dashboard: the iPhone screen in the middle, engine speed and lean angle on the left, accelerations on the right">
+      <svg viewBox="0 0 1920 464" xmlns="http://www.w3.org/2000/svg">
+        <rect width="1920" height="464" fill="#05080f"/>
+        <!-- phone screen (landscape, centred) -->
+        <rect x="458" y="0" width="1004" height="464" fill="#0e1a2c"/>
+        <path d="M458 330 C 700 300, 820 180, 1060 160 S 1360 90, 1462 60" stroke="#1d3b5e" stroke-width="26" fill="none"/>
+        <path d="M600 464 C 700 380, 900 320, 1040 250 S 1200 120, 1300 0" stroke="#1ee3f4" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <circle cx="1040" cy="250" r="22" fill="#4c8dff" stroke="#fff" stroke-width="6"/>
+        <rect x="490" y="24" width="300" height="74" rx="14" fill="#0b1422" opacity=".92"/>
+        <text x="514" y="74" fill="#e9f1fc" font-family="Saira, Arial" font-size="40" font-weight="700">↱ 350 m</text>
+        <!-- left: engine speed + lean -->
+        <g transform="translate(40 40)">
+          <rect width="330" height="150" rx="14" fill="#0d1524"/>
+          <g fill="#4c8dff">
+            <rect x="20" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="44" y="70" width="18" height="56" transform="skewX(-12)"/>
+            <rect x="68" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="92" y="70" width="18" height="56" transform="skewX(-12)"/>
+            <rect x="116" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="140" y="70" width="18" height="56" transform="skewX(-12)"/>
+          </g>
+          <g fill="#1c2840">
+            <rect x="164" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="188" y="70" width="18" height="56" transform="skewX(-12)"/>
+            <rect x="212" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="236" y="70" width="18" height="56" transform="skewX(-12)"/>
+          </g>
+          <g fill="#3a1820"><rect x="260" y="70" width="18" height="56" transform="skewX(-12)"/><rect x="284" y="70" width="18" height="56" transform="skewX(-12)"/></g>
+          <text x="22" y="48" fill="#e9f1fc" font-family="Saira, Arial" font-size="34" font-weight="700">3 400</text>
+          <text x="128" y="48" fill="#8d9db8" font-family="Inter, Arial" font-size="20">rpm</text>
+        </g>
+        <g transform="translate(40 214)">
+          <rect width="330" height="210" rx="14" fill="#0d1524"/>
+          <path d="M45 170 A 120 120 0 0 1 285 170" stroke="#1c2840" stroke-width="16" fill="none"/>
+          <path d="M165 50 A 120 120 0 0 1 252 88" stroke="#1ee3f4" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <text x="165" y="160" fill="#e9f1fc" font-family="Saira, Arial" font-size="46" font-weight="700" text-anchor="middle">28°</text>
+          <text x="40" y="200" fill="#8d9db8" font-family="Inter, Arial" font-size="18">L 34°</text>
+          <text x="290" y="200" fill="#8d9db8" font-family="Inter, Arial" font-size="18" text-anchor="end">R 41°</text>
+        </g>
+        <!-- right: accelerations circle + tyres -->
+        <g transform="translate(1550 40)">
+          <rect width="330" height="384" rx="14" fill="#0d1524"/>
+          <circle cx="165" cy="200" r="130" stroke="#1c2840" stroke-width="6" fill="none"/>
+          <circle cx="165" cy="200" r="65" stroke="#1c2840" stroke-width="4" fill="none"/>
+          <line x1="35" y1="200" x2="295" y2="200" stroke="#1c2840" stroke-width="3"/>
+          <line x1="165" y1="70" x2="165" y2="330" stroke="#1c2840" stroke-width="3"/>
+          <circle cx="232" cy="176" r="18" fill="#36d27c"/>
+          <text x="26" y="44" fill="#8d9db8" font-family="Inter, Arial" font-size="20">F 2.5</text>
+          <text x="304" y="44" fill="#8d9db8" font-family="Inter, Arial" font-size="20" text-anchor="end">R 2.9</text>
+          <text x="165" y="368" fill="#8d9db8" font-family="Inter, Arial" font-size="20" text-anchor="middle">0.5 g</text>
+        </g>
+      </svg>
+    </div>
+    <p class="cap fr" lang="fr">Illustration · mode normal, iPhone à l'horizontale, jauges dans l'espace libre (zone d'image du TFT : 1920 × 464 pixels).</p>
+    <p class="cap en" lang="en">Illustration · normal mode, iPhone in landscape, gauges in the free space (TFT picture area: 1920 × 464 pixels).</p>
+  </section>
+
+  <section class="col" id="features">
+    <h2><span class="fr">Fonctionnalités</span><span class="en">Features</span></h2>
+    <div class="feats">
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        <h3><span class="fr">Tout l'iPhone sur le TFT</span><span class="en">The whole iPhone on the TFT</span></h3>
+        <p class="fr" lang="fr">N'importe quelle appli : Waze, Google Maps, Plans, Calimoto… en portrait ou en paysage, environ 12 images par seconde.</p>
+        <p class="en" lang="en">Any app: Waze, Google Maps, Apple Maps, Calimoto… in portrait or landscape, about 12 frames per second.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+        <h3><span class="fr">Molette du guidon</span><span class="en">Handlebar wheel</span></h3>
+        <p class="fr" lang="fr">Trois modes d'affichage : normal, étiré, zoom. Position de l'écran, étirement et zoom réglables sans lâcher le guidon.</p>
+        <p class="en" lang="en">Three display modes: normal, stretched, zoom. Screen position, stretch and zoom set without letting go of the bars.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>
+        <h3><span class="fr">Jauges de la moto</span><span class="en">Motorcycle gauges</span></h3>
+        <p class="fr" lang="fr">Régime avec shift light, accélérateur, angle d'inclinaison avec maxima gauche et droite, accélérations en g, pression des pneus.</p>
+        <p class="en" lang="en">Engine speed with shift light, throttle, lean angle with left and right maximums, accelerations in g, tyre pressures.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>
+        <h3><span class="fr">Trajet et moto</span><span class="en">Trip and motorcycle</span></h3>
+        <p class="fr" lang="fr">Temps de roulage, distance, vitesse et inclinaison max, freinages les plus forts, kilométrage et prochain entretien.</p>
+        <p class="en" lang="en">Riding time, distance, top speed and lean, strongest braking, odometer and next service.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/></svg>
+        <h3><span class="fr">Image de fond</span><span class="en">Background picture</span></h3>
+        <p class="fr" lang="fr">Ta photo ou le visuel MotoProjection derrière l'écran de l'iPhone, sur toute la largeur du tableau de bord.</p>
+        <p class="en" lang="en">Your photo or the MotoProjection picture behind the iPhone screen, across the whole dashboard.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h3><span class="fr">Vie privée</span><span class="en">Privacy</span></h3>
+        <p class="fr" lang="fr">Aucun compte, aucune donnée collectée. Le mot de passe Wi-Fi de la moto n'est jamais enregistré. Tout reste sur ton iPhone.</p>
+        <p class="en" lang="en">No account, no data collected. The motorcycle's Wi-Fi password is never stored. Everything stays on your iPhone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2><span class="fr">Compatibilité</span><span class="en">Compatibility</span></h2>
+    <ul class="plain">
+      <li class="fr" lang="fr">Moto BMW avec l'écran TFT 10,25" et l'option Connectivity.</li>
+      <li class="en" lang="en">BMW motorcycle with the 10.25" TFT display and the Connectivity option.</li>
+      <li class="fr" lang="fr">iPhone sous iOS 16 ou plus récent, déjà jumelé à la moto en Bluetooth.</li>
+      <li class="en" lang="en">iPhone running iOS 16 or later, already paired with the motorcycle over Bluetooth.</li>
+      <li class="fr" lang="fr">Testé sur une seule moto pour l'instant (firmware TFT <span class="path">15.11.20</span>). D'autres modèles ou versions peuvent se comporter autrement.</li>
+      <li class="en" lang="en">Tested on one motorcycle so far (TFT firmware <span class="path">15.11.20</span>). Other models or versions may behave differently.</li>
+    </ul>
+  </section>
+
+  <section class="col" id="install">
+    <h2><span class="fr">Installation</span><span class="en">Installation</span></h2>
+    <p class="fr" lang="fr">MotoProjection n'est pas encore sur l'App Store. En attendant, on l'installe soi-même avec un outil de « sideload », gratuitement.</p>
+    <p class="en" lang="en">MotoProjection is not on the App Store yet. Until then, you install it yourself with a free sideloading tool.</p>
+    <ol class="steps">
+      <li><div>
+        <h3><span class="fr">Télécharge le fichier de l'appli</span><span class="en">Download the app file</span></h3>
+        <p class="fr" lang="fr">Télécharge <span class="path">MotoProjection.ipa</span> (dernière version, environ 1 Mo) sur l'ordinateur ou l'iPhone qui servira à l'installer.</p>
+        <p class="en" lang="en">Download <span class="path">MotoProjection.ipa</span> (latest version, about 1 MB) to the computer or iPhone you will install it from.</p>
+        <p><a class="btn primary dl" href="https://github.com/sdamasoc/motoprojection-site/releases/latest/download/MotoProjection.ipa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="fr" lang="fr">Télécharger MotoProjection.ipa</span><span class="en" lang="en">Download MotoProjection.ipa</span></a></p>
+        <p class="fr" lang="fr"><a href="https://github.com/sdamasoc/motoprojection-site/releases" target="_blank" rel="noopener">Toutes les versions</a></p>
+        <p class="en" lang="en"><a href="https://github.com/sdamasoc/motoprojection-site/releases" target="_blank" rel="noopener">All versions</a></p>
+      </div></li>
+      <li><div>
+        <h3><span class="fr">Installe un outil de sideload</span><span class="en">Install a sideloading tool</span></h3>
+        <p class="fr" lang="fr"><a href="https://sideloadly.io" target="_blank" rel="noopener">Sideloadly</a> sur un ordinateur Windows ou Mac, ou <a href="https://sidestore.io" target="_blank" rel="noopener">SideStore</a> directement sur l'iPhone.</p>
+        <p class="en" lang="en"><a href="https://sideloadly.io" target="_blank" rel="noopener">Sideloadly</a> on a Windows or Mac computer, or <a href="https://sidestore.io" target="_blank" rel="noopener">SideStore</a> directly on the iPhone.</p>
+      </div></li>
+      <li><div>
+        <h3><span class="fr">Utilise un identifiant Apple secondaire</span><span class="en">Use a secondary Apple ID</span></h3>
+        <p class="fr" lang="fr">Crée un identifiant Apple dédié au sideload plutôt que ton compte principal. C'est lui qui signe l'appli.</p>
+        <p class="en" lang="en">Create an Apple ID just for sideloading rather than using your main account. It is the one that signs the app.</p>
+      </div></li>
+      <li><div>
+        <h3><span class="fr">Installe et autorise l'appli</span><span class="en">Install and trust the app</span></h3>
+        <p class="fr" lang="fr">Glisse le fichier <span class="path">.ipa</span> dans l'outil et lance l'installation. Sur l'iPhone, fais confiance au développeur dans <span class="path">Réglages › Général › VPN et gestion de l'appareil</span>, puis active <span class="path">Réglages › Confidentialité et sécurité › Mode développeur</span>.</p>
+        <p class="en" lang="en">Drop the <span class="path">.ipa</span> file into the tool and start the install. On the iPhone, trust the developer in <span class="path">Settings › General › VPN &amp; Device Management</span>, then turn on <span class="path">Settings › Privacy &amp; Security › Developer Mode</span>.</p>
+      </div></li>
+      <li><div>
+        <h3><span class="fr">Renouvelle tous les 7 jours</span><span class="en">Renew every 7 days</span></h3>
+        <p class="fr" lang="fr">Avec un identifiant Apple gratuit, la signature expire après 7 jours : relance l'outil pour la renouveler. Tes réglages sont conservés.</p>
+        <p class="en" lang="en">With a free Apple ID, the signature expires after 7 days: run the tool again to renew it. Your settings are kept.</p>
+      </div></li>
+    </ol>
+  </section>
+
+  <section class="col">
+    <h2><span class="fr">Utilisation</span><span class="en">How to use it</span></h2>
+    <div class="gif">
+      <img src="img/connection.gif" width="300" alt="Animated connection steps in the app">
+      <ol class="steps" style="margin-top:0">
+        <li><div><h3><span class="fr">Contact</span><span class="en">Ignition</span></h3>
+          <p class="fr" lang="fr">Mets le contact. L'iPhone se lie à la moto en Bluetooth (la première fois, jumelle-les dans le menu Bluetooth de la moto).</p>
+          <p class="en" lang="en">Switch the ignition on. The iPhone links to the motorcycle over Bluetooth (the first time, pair them in the motorcycle's Bluetooth menu).</p></div></li>
+        <li><div><h3>Bluetooth</h3>
+          <p class="fr" lang="fr">Ouvre MotoProjection : elle se connecte toute seule au tableau de bord.</p>
+          <p class="en" lang="en">Open MotoProjection: it connects to the dashboard by itself.</p></div></li>
+        <li><div><h3><span class="fr">Wi-Fi de la moto</span><span class="en">Motorcycle Wi-Fi</span></h3>
+          <p class="fr" lang="fr">Rejoins le réseau affiché dans Réglages › Wi-Fi. Le bouton Copier met le mot de passe dans le presse-papiers pendant 60 s.</p>
+          <p class="en" lang="en">Join the network shown in Settings › Wi-Fi. The Copy button puts the password on the clipboard for 60 s.</p></div></li>
+        <li><div><h3><span class="fr">Diffusion</span><span class="en">Broadcast</span></h3>
+          <p class="fr" lang="fr">Touche le gros bouton rond, puis « Commencer la diffusion ». L'icône de diffusion du TFT arrête de clignoter quand le lien est établi.</p>
+          <p class="en" lang="en">Tap the big round button, then "Start Broadcast". The cast icon on the TFT stops blinking once the link is up.</p></div></li>
+        <li><div><h3><span class="fr">Navigation</span><span class="en">Navigation</span></h3>
+          <p class="fr" lang="fr">Ouvre la vue navigation sur la moto : le logo MotoProjection apparaît, puis l'écran de l'iPhone. Passe ensuite à l'appli de ton choix.</p>
+          <p class="en" lang="en">Open the navigation view on the motorcycle: the MotoProjection logo appears, then the iPhone screen. Then switch to any app you like.</p></div></li>
+      </ol>
+    </div>
+
+    <h3 style="margin-top:30px"><span class="fr">Molette du guidon</span><span class="en">Handlebar wheel</span></h3>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th><span class="fr">Geste</span><span class="en">Action</span></th><th><span class="fr">Effet</span><span class="en">Effect</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="fr">Pousser à droite / gauche</span><span class="en">Push right / left</span></td><td><span class="fr">Mode suivant / précédent : normal → étiré → zoom</span><span class="en">Next / previous mode: normal → stretched → zoom</span></td></tr>
+          <tr><td><span class="fr">Appui long (normal)</span><span class="en">Long push (normal)</span></td><td><span class="fr">Déplace l'écran : gauche, centre, droite</span><span class="en">Moves the screen: left, centre, right</span></td></tr>
+          <tr><td><span class="fr">Appui long (étiré)</span><span class="en">Long push (stretched)</span></td><td><span class="fr">Étire plus ou moins, de 10 à 100 %</span><span class="en">Stretches more or less, from 10 to 100 %</span></td></tr>
+          <tr><td><span class="fr">Appui long (zoom)</span><span class="en">Long push (zoom)</span></td><td><span class="fr">Zoom avant / arrière</span><span class="en">Zooms in / out</span></td></tr>
+          <tr><td><span class="fr">Tourner (zoom)</span><span class="en">Turn (zoom)</span></td><td><span class="fr">Fait défiler l'image vers le haut ou le bas</span><span class="en">Scrolls the picture up or down</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note fr" lang="fr"><strong>Bons à savoir.</strong> La première diffusion après une installation échoue souvent : relance-la. Si l'appli BMW Motorrad Connected est installée, elle peut reprendre la connexion : décharge-la pendant la balade (Réglages › Général › Stockage iPhone › Décharger l'app). iOS arrête la diffusion quand l'écran se verrouille.</div>
+    <div class="note en" lang="en"><strong>Good to know.</strong> The first broadcast after installing often fails: start it again. If the BMW Motorrad Connected app is installed, it can take over the connection: offload it while riding (Settings › General › iPhone Storage › Offload App). iOS stops the broadcast when the screen locks.</div>
+  </section>
+
+  <section class="col">
+    <h2><span class="fr">Ce que l'appli ne fait pas</span><span class="en">What the app does not do</span></h2>
+    <ul class="plain">
+      <li class="fr" lang="fr">Pas de commande de l'iPhone depuis la moto : le TFT n'est pas tactile, la molette change seulement l'affichage.</li>
+      <li class="en" lang="en">No control of the iPhone from the motorcycle: the TFT is not a touch screen, and the wheel only changes the display.</li>
+      <li class="fr" lang="fr">Pas de gestion du son : il reste là où iOS l'envoie (intercom, haut-parleur).</li>
+      <li class="en" lang="en">No sound handling: audio stays wherever iOS sends it (intercom, speaker).</li>
+      <li class="fr" lang="fr">Pas de CarPlay, et toujours tout l'écran (notifications comprises).</li>
+      <li class="en" lang="en">No CarPlay, and always the whole screen (notifications included).</li>
+    </ul>
+    <div class="note fr" lang="fr"><strong>Sécurité.</strong> Prépare ton itinéraire avant de partir et ne manipule pas le téléphone en roulant.</div>
+    <div class="note en" lang="en"><strong>Safety.</strong> Set up your route before you leave and do not handle the phone while riding.</div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="fr" lang="fr">MotoProjection est un projet indépendant, publié sous licence MIT. Il n'est ni affilié, ni approuvé, ni soutenu par BMW, Bosch ou Apple. BMW, BMW Motorrad, mySPIN, iPhone et App Store sont des marques de leurs propriétaires respectifs. Utilisation à tes propres risques.</p>
+    <p class="en" lang="en">MotoProjection is an independent project released under the MIT License. It is not affiliated with, endorsed by or supported by BMW, Bosch or Apple. BMW, BMW Motorrad, mySPIN, iPhone and App Store are trademarks of their respective owners. Use at your own risk.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.lang button');
+  function set(lang) {
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang);
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    try { localStorage.setItem('mp-lang', lang); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('mp-lang'); } catch (e) {}
+  if (!saved) saved = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+  set(saved === 'en' ? 'en' : 'fr');
+  buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang); }); });
+})();
+</script>
+</body>
+</html>
